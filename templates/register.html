@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}Sign up{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+{% set role = form.get('role', 'member') %}
+<div class="auth-layout">
+  <div class="auth-photo" {% if 'images/login.jpg' is existing_image %}style="background-image: url('{{ 'images/login.jpg'|img }}')"{% endif %}>
+    <p>Fresh from local farms.</p>
+  </div>
+  <section class="auth-form">
+    <p class="auth-brand">Farmer's Paradise</p>
+    <h1>Create an account</h1>
+    <p class="auth-sub">Join Farmer's Paradise</p>
+    <form method="post" novalidate data-validate>
+      {{ csrf_field() }}
+      <fieldset class="role-pick">
+        <legend>I am a:</legend>
+        <input type="radio" id="role-member" name="role" value="member" {% if role != 'producer' %}checked{% endif %}>
+        <label for="role-member" class="pill">Member</label>
+        <input type="radio" id="role-producer" name="role" value="producer" {% if role == 'producer' %}checked{% endif %}>
+        <label for="role-producer" class="pill">Producer</label>
+      </fieldset>
+      <div class="field">
+        <label for="name" class="sr-only">Full name</label>
+        <input id="name" name="name" placeholder="Full name" value="{{ form.get('name', '') }}" required autocomplete="name">
+      </div>
+      <div class="field">
+        <label for="email" class="sr-only">Email</label>
+        <input id="email" name="email" type="email" placeholder="email@domain.com" value="{{ form.get('email', '') }}" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="password" class="sr-only">Password (at least 8 characters)</label>
+        <div class="password-wrap">
+          <input id="password" name="password" type="password" placeholder="Password (min. 8 characters)" minlength="8" required autocomplete="new-password">
+          <button type="button" class="toggle-password" aria-controls="password" aria-label="Show password">{{ icon('eye-off', 20) }}</button>
+        </div>
+      </div>
+
+      <!-- only for producers (shown/hidden by main.js) -->
+      <div id="producer-fields" class="producer-fields">
+        <div class="field">
+          <label for="farm_name" class="sr-only">Farm name</label>
+          <input id="farm_name" name="farm_name" placeholder="Farm name" value="{{ form.get('farm_name', '') }}">
+        </div>
+        <div class="field">
+          <label for="location" class="sr-only">Farm location (town, region)</label>
+          <input id="location" name="location" placeholder="Farm location (town, region)" value="{{ form.get('location', '') }}">
+        </div>
+        <input type="hidden" id="lat" name="lat" value="{{ form.get('lat', '') }}">
+        <input type="hidden" id="lng" name="lng" value="{{ form.get('lng', '') }}">
+        <button type="button" class="btn btn-outline btn-block use-location">{{ icon('pin', 18) }} Use my location for the map</button>
+        <p class="muted small location-status" aria-live="polite"></p>
+      </div>
+
+      <button type="submit" class="btn btn-block">Sign up</button>
+    </form>
+    <p class="auth-switch">Already have an account? <a href="{{ url_for('login') }}">Log in</a></p>
+  </section>
+</div>
+{% endblock %}

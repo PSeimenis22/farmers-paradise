@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, avatar, status_badge, chips with context %}
+{% block title %}My orders{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">My orders</h1>
+{{ chips([('all','All'), ('active','Active'), ('past','Past')], show, 'show') }}
+{% if orders %}
+<div class="list-card">
+  {% for o in orders %}
+  <div class="list-row">
+    {{ avatar(o.farm_name, o.farm_image) }}
+    <div class="list-main">
+      <p class="list-title"><a href="{{ url_for('farm_page', farm_id=o.producer_id) }}">{{ o.farm_name }}</a></p>
+      <p class="muted small">{{ items[o.id] }}</p>
+      <p class="muted small">{{ o.created_at|nice_date }} · {{ o.total|money }}</p>
+    </div>
+    <div class="row-end">
+      {{ status_badge(o.status) }}
+      {% if o.status == 'delivered' and not o.reviewed %}
+      <a class="small strong" href="{{ url_for('farm_page', farm_id=o.producer_id, tab='reviews', write=1) }}">Leave a review</a>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><p>No orders here yet.</p><a class="btn" href="{{ url_for('home') }}">Start shopping</a></div>
+{% endif %}
+{% endblock %}

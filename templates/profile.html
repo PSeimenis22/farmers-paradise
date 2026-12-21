@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, avatar, menu_row with context %}
+{% block title %}Profile{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">Profile</h1>
+<div class="profile-head">
+  {{ avatar(user.farm_name or user.name, user.image, 'lg') }}
+  <div>
+    <p class="profile-name">{{ user.farm_name or user.name }}</p>
+    <p>{{ user.email }}</p>
+    <p class="muted small">{{ {'member':'Member','producer':'Producer','transporter':'Transporter','admin':'Administrator'}[user.role] }}</p>
+  </div>
+</div>
+
+<nav class="menu-card" aria-label="Profile menu">
+  {% if user.role == 'member' %}
+    {{ menu_row(url_for('my_orders'), 'orders', 'My orders') }}
+    {{ menu_row(url_for('favourites'), 'heart', 'Favourites') }}
+    {{ menu_row(url_for('farm_map'), 'map', 'Farms on the map') }}
+    {{ menu_row(url_for('settings') ~ '#address', 'pin', 'Delivery address') }}
+  {% elif user.role == 'producer' %}
+    {{ menu_row(url_for('producer_products'), 'box', 'My products') }}
+    {{ menu_row(url_for('producer_orders'), 'orders', 'Order history') }}
+    {{ menu_row(url_for('settings') ~ '#farm', 'pin', 'Farm details') }}
+  {% elif user.role == 'transporter' %}
+    {{ menu_row(url_for('deliveries'), 'box', 'Deliveries') }}
+    {{ menu_row(url_for('deliveries', view='history'), 'orders', 'Delivery history') }}
+  {% else %}
+    {{ menu_row(url_for('admin_users'), 'users', 'Manage users') }}
+  {% endif %}
+  {{ menu_row(url_for('settings'), 'settings', 'Account settings') }}
+</nav>
+
+<a class="btn btn-logout" href="{{ url_for('logout') }}">{{ icon('logout') }} Log out</a>
+{% endblock %}

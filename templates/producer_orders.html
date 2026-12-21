@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, avatar, status_badge, chips with context %}
+{% block title %}Orders{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">Orders</h1>
+{{ chips([('all','All'), ('pending','Pending'), ('completed','Completed')], show, 'show') }}
+{% if orders %}
+<div class="list-card">
+  {% for o in orders %}
+  <div class="list-row">
+    {{ avatar(o.member_name) }}
+    <div class="list-main">
+      <p class="list-title">{{ o.member_name }}</p>
+      <p class="muted small">{{ items[o.id] }}</p>
+      <p class="muted small">{{ o.created_at|nice_date }} · {{ o.total|money }}</p>
+    </div>
+    <div class="row-end">
+      {{ status_badge(o.status) }}
+      {% if o.status == 'pending' %}
+      <form method="post" action="{{ url_for('order_ready', order_id=o.id) }}">
+        {{ csrf_field() }}
+        <button type="submit" class="btn btn-small" aria-label="Mark order {{ o.id }} as ready">Mark ready</button>
+      </form>
+      {% endif %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><p>No orders here yet.</p></div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, avatar, chips with context %}
+{% block title %}Users{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">Users</h1>
+{{ chips([('','All'), ('member','Members'), ('producer','Producers'), ('transporter','Transporters')], role, 'role') }}
+<div class="list-card">
+  {% for u in users %}
+  <div class="list-row">
+    {{ avatar(u.farm_name or u.name, u.image) }}
+    <div class="list-main">
+      <p class="list-title">{{ u.farm_name or u.name }}</p>
+      <p class="muted small">{{ u.role|capitalize }}{% if u.blocked %} · <span class="danger strong">Blocked</span>{% endif %}</p>
+      <p class="muted small">{{ u.email }}</p>
+    </div>
+    <form method="post" action="{{ url_for('toggle_block', user_id=u.id) }}"
+          data-confirm="{{ 'Unblock' if u.blocked else 'Block' }} {{ u.farm_name or u.name }}?">
+      {{ csrf_field() }}
+      {% if u.blocked %}
+      <button type="submit" class="btn btn-small btn-outline">Unblock</button>
+      {% else %}
+      <button type="submit" class="btn btn-small">Block</button>
+      {% endif %}
+    </form>
+  </div>
+  {% else %}
+  <p class="muted">No users.</p>
+  {% endfor %}
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}My products{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">My products</h1>
+<p class="muted small">{{ products|length }} product{{ 's' if products|length != 1 }}</p>
+<a class="btn btn-block btn-big" href="{{ url_for('product_new') }}">+ Add product</a>
+{% if products %}
+<div class="list-card">
+  {% for p in products %}
+  <div class="list-row">
+    <img src="{{ p.image|img }}" alt="" class="thumb">
+    <div class="list-main">
+      <p class="list-title">{{ p.name }}</p>
+      <p class="muted small">{{ p.price|money }} / {{ p.unit }}</p>
+      {% if p.stock > 0 %}<p class="small in-stock">In stock ({{ p.stock }})</p>{% else %}<p class="small muted">Out of stock</p>{% endif %}
+    </div>
+    <a class="icon-btn" href="{{ url_for('product_edit', product_id=p.id) }}" aria-label="Edit {{ p.name }}">{{ icon('edit', 20) }}</a>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

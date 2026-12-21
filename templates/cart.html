@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, page_bar with context %}
+{% block title %}Checkout{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+{{ page_bar('Checkout', url_for('home')) }}
+{% if lines %}
+<form id="checkout-form" method="post" action="{{ url_for('checkout') }}" novalidate data-validate>
+  {{ csrf_field() }}
+  <div class="info-row field">
+    <label for="address">Address</label>
+    <input id="address" name="address" value="{{ user.address or '' }}" placeholder="Add delivery address" required minlength="5" autocomplete="street-address">
+  </div>
+</form>
+<div class="info-row"><span class="info-label">Delivery</span><span>Next day</span></div>
+<div class="info-row"><span class="info-label">Payment</span><span>Cash on delivery</span></div>
+
+<div class="items-head"><span class="info-label">Items</span><span class="info-label">Description</span><span class="info-label">Price</span></div>
+{% for l in lines %}
+<div class="cart-item">
+  <img src="{{ l.product.image|img }}" alt="" class="thumb-lg">
+  <div class="list-main">
+    <p class="muted small">{{ l.product.farm_name }}</p>
+    <p>{{ l.product.name }}</p>
+    <form method="post" action="{{ url_for('cart_update', product_id=l.product.id) }}" class="qty-form">
+      {{ csrf_field() }}
+      <label for="q{{ l.product.id }}" class="small">Quantity:</label>
+      <input id="q{{ l.product.id }}" type="number" name="quantity" value="{{ l.qty }}" min="0" max="{{ l.product.stock }}" class="qty auto-submit">
+      <button type="submit" class="btn-text small">Update</button>
+      <button type="submit" name="quantity" value="0" class="btn-text small danger">Remove</button>
+    </form>
+  </div>
+  <div class="right">
+    <p>{{ l.subtotal|money }}</p>
+    {% if l.qty > 1 %}<p class="muted small">{{ l.qty }} × {{ l.product.price|money }}</p>{% endif %}
+  </div>
+</div>
+{% endfor %}
+
+<div class="totals">
+  <p><span>Subtotal ({{ lines|sum(attribute='qty') }})</span><span>{{ total|money }}</span></p>
+  <p><span>Delivery</span><span>Free</span></p>
+  <p class="total"><span>Total</span><span>{{ total|money }}</span></p>
+</div>
+<button type="submit" form="checkout-form" class="btn btn-block btn-big">Place order</button>
+{% else %}
+<div class="empty-state">
+  {{ icon('cart', 40) }}
+  <p>Your cart is empty.</p>
+  <a class="btn" href="{{ url_for('home') }}">Find fresh products</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon with context %}
+{% block title %}Farms on the map{% endblock %}
+{% block head %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block main_class %}map-main{% endblock %}
+{% block content %}
+<h1 class="sr-only">Farms on the map</h1>
+<div class="toolbar map-toolbar">
+  <label for="farm-filter" class="sr-only">Filter by category</label>
+  <select id="farm-filter" class="select-small">
+    <option value="">Filter: All</option>
+    {% for c in categories if c != 'Other' %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+  </select>
+  <label for="farm-sort" class="sr-only">Sort farms</label>
+  <select id="farm-sort" class="select-small">
+    <option value="nearest">Sort: Nearest</option>
+    <option value="rating">Sort: Best rated</option>
+    <option value="name">Sort: Name</option>
+  </select>
+  <span id="farm-count" class="small">Loading farms…</span>
+</div>
+<div class="map-layout">
+  <div id="map" role="region" aria-label="Map of farms. The same farms are listed next to the map."></div>
+  <ul id="farm-list" class="farm-list" aria-label="Farms"></ul>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/map.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Forgot password{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block content %}
+<section class="auth-form auth-form-alone">
+  <p class="auth-brand">Farmer's Paradise</p>
+  <h1>Forgot your password?</h1>
+  <p class="auth-sub">Please contact the administrator at <strong>admin@fp.com</strong> to reset your password.</p>
+  <a class="btn btn-block" href="{{ url_for('login') }}">Back to log in</a>
+</section>
+{% endblock %}

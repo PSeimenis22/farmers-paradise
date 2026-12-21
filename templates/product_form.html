@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, page_bar with context %}
+{% block title %}{{ 'Edit product' if editing else 'Add product' }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+{{ page_bar('Edit product' if editing else 'Add product', url_for('producer_products')) }}
+{% set in_stock = (product['stock'] or 0)|int > 0 or (not editing and product['in_stock']) %}
+<form method="post" enctype="multipart/form-data" class="form" novalidate data-validate>
+  {{ csrf_field() }}
+  <div class="photo-field">
+    <label for="photo" class="photo-box">
+      <img src="{{ product['image']|img if product['image'] else '' }}" alt="" class="photo-preview" {% if not product['image'] %}hidden{% endif %}>
+      <span>{{ icon('camera') }} {{ 'Change photo' if product['image'] else 'Add photo' }}</span>
+    </label>
+    <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="photo-input">
+    <p class="muted small">JPG, PNG or WEBP, max 3 MB</p>
+  </div>
+  <div class="field">
+    <label for="name" class="sr-only">Product name</label>
+    <input id="name" name="name" placeholder="Product name" value="{{ product['name'] or '' }}" required maxlength="80">
+  </div>
+  <div class="field">
+    <label for="category" class="sr-only">Category</label>
+    <select id="category" name="category" required>
+      <option value="">Category</option>
+      {% for c in categories %}<option value="{{ c }}" {% if product['category'] == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field-row">
+    <div class="field">
+      <label for="price" class="sr-only">Price (€)</label>
+      <input id="price" name="price" type="number" step="0.01" min="0.01" placeholder="Price (€)" value="{{ product['price'] or '' }}" required>
+    </div>
+    <div class="field">
+      <label for="unit" class="sr-only">Unit</label>
+      <select id="unit" name="unit" required>
+        {% for u in units %}<option value="{{ u }}" {% if product['unit'] == u %}selected{% endif %}>per {{ u }}</option>{% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="field">
+    <label for="description" class="sr-only">Description</label>
+    <textarea id="description" name="description" rows="4" maxlength="300" placeholder="Description">{{ product['description'] or '' }}</textarea>
+  </div>
+  <div class="switch-row">
+    <label for="in_stock">In stock</label>
+    <input type="checkbox" id="in_stock" name="in_stock" value="1" class="switch" role="switch" {% if in_stock or not editing %}checked{% endif %}>
+  </div>
+  <div class="field" id="stock-field">
+    <label for="stock">Quantity in stock</label>
+    <input id="stock" name="stock" type="number" min="0" step="1" value="{{ product['stock'] if product['stock'] is not none and product['stock'] != '' else 10 }}">
+  </div>
+  <button type="submit" class="btn btn-block btn-big">Save product</button>
+</form>
+{% if editing %}
+<form method="post" action="{{ url_for('product_delete', product_id=product['id']) }}" data-confirm="Delete {{ product['name'] }}?" class="center">
+  {{ csrf_field() }}
+  <button type="submit" class="btn-text danger">{{ icon('trash', 18) }} Delete product</button>
+</form>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, product_card with context %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<!-- mobile only: search + quick links (on desktop they are in the header) -->
+<div class="mobile-only">
+  <form class="search-box" action="{{ url_for('search') }}" method="get" role="search">
+    <label for="q" class="sr-only">Search</label>
+    {{ icon('search') }}<input id="q" name="q" type="search" placeholder="Search">
+  </form>
+  <nav class="quick-links" aria-label="Quick links">
+    <a href="{{ url_for('favourites') }}" class="pill">{{ icon('heart', 18) }} Favorites</a>
+    <a href="{{ url_for('farm_map') }}" class="pill">{{ icon('pin', 18) }} Map</a>
+    <a href="{{ url_for('my_orders') }}" class="pill">{{ icon('orders', 18) }} Orders</a>
+  </nav>
+</div>
+
+<section class="hero" style="background-image: url('{{ 'images/banner.jpg'|img }}')">
+  <h1>Farmer's<br>Paradise</h1>
+</section>
+
+<section aria-labelledby="cat-title">
+  <h2 id="cat-title" class="section-title"><a href="{{ url_for('search') }}">Categories {{ icon('right', 18) }}</a></h2>
+  <ul class="categories">
+    {% for c in categories if c != 'Other' %}
+    <li><a href="{{ url_for('search', category=c) }}">
+      <img src="{{ ('images/categories/' ~ c|lower|replace(' ', '-') ~ '.jpg')|img }}" alt="">
+      <span>{{ c }}</span></a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section aria-labelledby="fresh-title">
+  <h2 id="fresh-title" class="section-title"><a href="{{ url_for('search') }}">Fresh this week {{ icon('right', 18) }}</a></h2>
+  <div class="product-grid scroll-mobile">
+    {% for p in products %}{{ product_card(p) }}{% endfor %}
+  </div>
+</section>
+{% endblock %}

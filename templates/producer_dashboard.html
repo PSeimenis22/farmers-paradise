@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, avatar, chips with context %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="dash-head">
+  <h1 class="page-title">{{ user.farm_name }}</h1>
+  {{ chips([('today','Today'), ('week','This week'), ('month','This month')], period, 'period') }}
+</div>
+
+<div class="stat-grid">
+  <div class="stat"><p class="stat-label">Pending orders</p><p class="stat-value">{{ stats.pending or 0 }}</p>
+    <p class="muted small">{{ stats.new_today or 0 }} new today</p></div>
+  <div class="stat"><p class="stat-label">Ready for pickup</p><p class="stat-value">{{ stats.ready or 0 }}</p>
+    <p class="muted small">Waiting for transporter</p></div>
+  <div class="stat desktop-only"><p class="stat-label">Products</p><p class="stat-value">{{ stock.n }}</p>
+    <p class="muted small">{{ stock.out or 0 }} out of stock</p></div>
+  <div class="stat desktop-only"><p class="stat-label">Revenue</p><p class="stat-value">{{ revenue.total|money }}</p>
+    <p class="muted small">{{ revenue.n }} order{{ 's' if revenue.n != 1 }} {{ {'today':'today','week':'this week','month':'this month'}[period] }}</p></div>
+</div>
+
+<div class="dash-grid">
+  <section class="card">
+    <h2 class="card-title">Pending orders</h2>
+    {% for o in pending %}
+    <div class="list-row">
+      {{ avatar(o.member_name) }}
+      <div class="list-main"><p>{{ o.member_name }}</p>
+        <p class="muted small">{{ items[o.id] }} · {{ o.total|money }}</p></div>
+      <form method="post" action="{{ url_for('order_ready', order_id=o.id) }}">
+        {{ csrf_field() }}
+        <button type="submit" class="btn btn-small" aria-label="Mark order {{ o.id }} from {{ o.member_name }} as ready">Mark ready</button>
+      </form>
+    </div>
+    {% else %}
+    <p class="muted">No pending orders. Nice work!</p>
+    {% endfor %}
+  </section>
+
+  <section class="card desktop-only">
+    <div class="card-title-row"><h2 class="card-title">My products</h2><a href="{{ url_for('producer_products') }}" class="strong small">See all</a></div>
+    {% for p in products %}
+    <div class="list-row">
+      <img src="{{ p.image|img }}" alt="" class="thumb">
+      <div class="list-main"><p>{{ p.name }}</p><p class="muted small">{{ p.price|money }}</p>
+        {% if p.stock > 0 %}<p class="small in-stock">In stock</p>{% else %}<p class="small muted">Out of stock</p>{% endif %}</div>
+      <a class="icon-btn" href="{{ url_for('product_edit', product_id=p.id) }}" aria-label="Edit {{ p.name }}">{{ icon('edit', 20) }}</a>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

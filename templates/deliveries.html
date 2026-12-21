@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, avatar, status_badge, page_bar with context %}
+{% block title %}{{ 'Delivery history' if history else 'Deliveries' }}{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+{% if history %}
+{{ page_bar('Delivery history', url_for('profile')) }}
+{% else %}
+<h1 class="page-title center-mobile">Hi, {{ user.name.split()[0] }}</h1>
+<div class="stat-grid stat-grid-2">
+  <div class="stat"><p class="stat-label">Ready to collect</p><p class="stat-value">{{ ready_count }}</p>
+    <p class="muted small">From {{ farms }} farm{{ 's' if farms != 1 }}</p></div>
+  <div class="stat"><p class="stat-label">On the way</p><p class="stat-value">{{ on_way }}</p>
+    <p class="muted small">Deliver today</p></div>
+</div>
+{% endif %}
+
+<section class="card">
+  <h2 class="card-title">Orders</h2>
+  {% for o in orders %}
+  <div class="list-row">
+    {{ avatar(o.farm_name, o.farm_image) }}
+    <div class="list-main">
+      <p class="list-title">{{ o.farm_name }}</p>
+      <p class="muted small">{{ icon('arrow', 13) }} {{ o.member_name }}, {{ o.address }}</p>
+      <p class="muted small">{{ items[o.id] }} · collect {{ o.total|money }}</p>
+    </div>
+    {% if o.status == 'ready' %}
+    <form method="post" action="{{ url_for('order_pickup', order_id=o.id) }}">
+      {{ csrf_field() }}
+      <button type="submit" class="btn btn-small" aria-label="Mark order {{ o.id }} as picked up">Picked up</button>
+    </form>
+    {% elif o.status == 'picked_up' %}
+    <form method="post" action="{{ url_for('order_deliver', order_id=o.id) }}">
+      {{ csrf_field() }}
+      <button type="submit" class="btn btn-small btn-green" aria-label="Mark order {{ o.id }} as delivered">Delivered</button>
+    </form>
+    {% else %}
+    {{ status_badge(o.status) }}
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="muted">{{ 'No deliveries yet.' if history else 'No orders waiting right now.' }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

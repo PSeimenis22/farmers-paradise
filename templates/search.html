@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, product_card, rating, chips, avatar with context %}
+{% block title %}Search{% endblock %}
+{% block content %}
+<form class="search-box mobile-only" method="get" role="search">
+  <label for="q" class="sr-only">Search</label>
+  {{ icon('search') }}<input id="q" name="q" type="search" value="{{ q }}" placeholder="Search for farmers or products">
+  <input type="hidden" name="show" value="{{ show }}">
+</form>
+
+<div class="toolbar">
+  {{ chips([('all','All'), ('products','Products'), ('farms','Farms')], show, 'show', {'q': q, 'category': category, 'sort': sort}) }}
+  <form method="get" class="sort-form">
+    <input type="hidden" name="q" value="{{ q }}"><input type="hidden" name="show" value="{{ show }}">
+    <label for="category" class="sr-only">Category</label>
+    <select id="category" name="category" class="select-small auto-submit">
+      <option value="">All categories</option>
+      {% for c in categories %}<option value="{{ c }}" {% if c == category %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+    <label for="sort" class="sr-only">Sort</label>
+    <select id="sort" name="sort" class="select-small auto-submit">
+      <option value="name" {% if sort == 'name' %}selected{% endif %}>Sort: Name</option>
+      <option value="price_low" {% if sort == 'price_low' %}selected{% endif %}>Sort: Price low to high</option>
+      <option value="price_high" {% if sort == 'price_high' %}selected{% endif %}>Sort: Price high to low</option>
+    </select>
+    <noscript><button class="btn btn-small">Apply</button></noscript>
+  </form>
+</div>
+<p class="muted small">{{ products|length + farms|length }} results{% if q %} for '{{ q }}'{% endif %}{% if category %} in {{ category }}{% endif %}</p>
+
+{% if farms %}
+<h2 class="section-title">Farms</h2>
+<div class="list-card">
+  {% for f in farms %}
+  <a class="list-row" href="{{ url_for('farm_page', farm_id=f.id) }}">
+    {{ avatar(f.farm_name, f.image) }}
+    <div class="list-main"><p class="list-title">{{ f.farm_name }}</p>
+      <p class="muted small">{{ rating(f.rating, f.reviews) }} · {{ f.location }}</p>
+      <p class="muted small">{{ f.specialty }}</p></div>
+    {{ icon('right', 20) }}
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if products %}
+{% if farms %}<h2 class="section-title">Products</h2>{% endif %}
+<div class="product-grid grid-3">
+  {% for p in products %}{{ product_card(p) }}{% endfor %}
+</div>
+{% elif not farms %}
+<div class="empty-state"><p>Nothing found. Try another word, like "honey" or "olive".</p></div>
+{% endif %}
+{% endblock %}

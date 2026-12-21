@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, page_bar with context %}
+{% block title %}Account settings{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+{{ page_bar('Account settings', url_for('profile')) }}
+
+<form method="post" enctype="multipart/form-data" class="card form" novalidate data-validate>
+  {{ csrf_field() }}
+  <input type="hidden" name="action" value="details">
+  <h2>My details</h2>
+  <div class="field">
+    <label for="name">Full name</label>
+    <input id="name" name="name" value="{{ user.name }}" required autocomplete="name">
+  </div>
+  <div class="field">
+    <label for="email">Email</label>
+    <input id="email" value="{{ user.email }}" disabled>
+  </div>
+  {% if user.role == 'member' %}
+  <div class="field" id="address">
+    <label for="address-input">Delivery address</label>
+    <input id="address-input" name="address" value="{{ user.address or '' }}" autocomplete="street-address" placeholder="Street, number, area">
+  </div>
+  {% endif %}
+
+  {% if user.role == 'producer' %}
+  <h2 id="farm">Farm details</h2>
+  <div class="photo-field">
+    <label for="photo" class="photo-box">
+      <img src="{{ user.image|img }}" alt="" class="photo-preview" {% if not user.image %}hidden{% endif %}>
+      <span>{{ icon('camera') }} Change photo</span>
+    </label>
+    <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp" class="photo-input">
+  </div>
+  <div class="field">
+    <label for="farm_name">Farm name</label>
+    <input id="farm_name" name="farm_name" value="{{ user.farm_name or '' }}" required>
+  </div>
+  <div class="field">
+    <label for="specialty">What you sell (short)</label>
+    <input id="specialty" name="specialty" value="{{ user.specialty or '' }}" placeholder="e.g. Extra virgin olive oil">
+  </div>
+  <div class="field">
+    <label for="description">About the farm</label>
+    <textarea id="description" name="description" rows="3" maxlength="400">{{ user.description or '' }}</textarea>
+  </div>
+  <div class="field">
+    <label for="location">Location</label>
+    <input id="location" name="location" value="{{ user.location or '' }}" placeholder="Town, region">
+  </div>
+  <div class="field-row">
+    <div class="field"><label for="lat">Latitude</label><input id="lat" name="lat" type="number" step="any" value="{{ user.lat or '' }}"></div>
+    <div class="field"><label for="lng">Longitude</label><input id="lng" name="lng" type="number" step="any" value="{{ user.lng or '' }}"></div>
+  </div>
+  <button type="button" class="btn btn-outline use-location">{{ icon('pin', 18) }} Use my current location</button>
+  <p class="muted small location-status" aria-live="polite"></p>
+  {% endif %}
+  <button type="submit" class="btn btn-block">Save details</button>
+</form>
+
+<form method="post" class="card form" novalidate data-validate>
+  {{ csrf_field() }}
+  <input type="hidden" name="action" value="password">
+  <h2>Change password</h2>
+  <div class="field">
+    <label for="current_password">Current password</label>
+    <input id="current_password" name="current_password" type="password" required autocomplete="current-password">
+  </div>
+  <div class="field">
+    <label for="new_password">New password (at least 8 characters)</label>
+    <input id="new_password" name="new_password" type="password" minlength="8" required autocomplete="new-password">
+  </div>
+  <button type="submit" class="btn btn-block">Change password</button>
+</form>
+{% endblock %}

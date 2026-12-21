@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, rating, stars, avatar, page_bar with context %}
+{% block title %}{{ farm.farm_name }}{% endblock %}
+{% block content %}
+<div class="page-bar">
+  <a class="icon-btn" href="{{ request.referrer if request.referrer and '/farm/' not in request.referrer else url_for('home') }}" aria-label="Back">{{ icon('left') }}</a>
+  <h1>{{ farm.farm_name }}</h1>
+  <form method="post" action="{{ url_for('toggle_favourite', farm_id=farm.id) }}" class="fav-form">
+    {{ csrf_field() }}
+    <button type="submit" class="icon-btn fav-btn {{ 'is-fav' if is_fav }}" aria-pressed="{{ 'true' if is_fav else 'false' }}"
+            aria-label="Favourite {{ farm.farm_name }}">{{ icon('heart') }}</button>
+  </form>
+</div>
+
+<div class="farm-head">
+  <img src="{{ farm.image|img }}" alt="{{ farm.farm_name }}" class="farm-cover">
+  <div>
+    <p class="muted">{{ farm.specialty }}</p>
+    <p class="small">{{ rating(farm.rating, farm.reviews) }} · {{ icon('pin', 14) }} {{ farm.location }}</p>
+  </div>
+</div>
+
+<!-- tabs: main.js switches them without reloading. Without JS all 3 sections show. -->
+<div class="tabs" role="tablist" aria-label="Farm sections">
+  <button role="tab" id="tab-products" aria-controls="panel-products" aria-selected="{{ 'true' if tab == 'products' else 'false' }}">Products</button>
+  <button role="tab" id="tab-reviews" aria-controls="panel-reviews" aria-selected="{{ 'true' if tab == 'reviews' else 'false' }}">Reviews</button>
+  <button role="tab" id="tab-about" aria-controls="panel-about" aria-selected="{{ 'true' if tab == 'about' else 'false' }}">About</button>
+</div>
+
+<section id="panel-products" role="tabpanel" aria-labelledby="tab-products" class="tab-panel">
+  <div class="list-card">
+  {% for p in products %}
+    <div class="list-row product-row">
+      <img src="{{ p.image|img }}" alt="" class="thumb">
+      <div class="list-main">
+        <p class="list-title">{{ p.name }}</p>
+        <p class="small">{{ p.price|money }} / {{ p.unit }}</p>
+        {% if p.stock > 0 %}<p class="small in-stock">In stock</p>{% else %}<p class="small muted">Out of stock</p>{% endif %}
+      </div>
+      {% if p.stock > 0 %}
+      <form class="add-to-cart qty-form" method="post" action="{{ url_for('basket_add', product_id=p.id) }}">
+        {{ csrf_field() }}
+        <label for="qty-{{ p.id }}" class="sr-only">Quantity of {{ p.name }}</label>
+        <input id="qty-{{ p.id }}" type="number" name="quantity" value="1" min="1" max="{{ p.stock }}" class="qty">
+        <button type="submit" class="btn btn-small">Add</button>
+      </form>
+      {% endif %}
+    </div>
+  {% else %}
+    <p class="muted">This farm has no products yet.</p>
+  {% endfor %}
+  </div>
+</section>
+
+<section id="panel-reviews" role="tabpanel" aria-labelledby="tab-reviews" class="tab-panel">
+  {% if can_review %}
+  <details class="review-box" {% if request.args.get('write') %}open{% endif %}>
+    <summary class="btn">Write a review</summary>
+    <form method="post" action="{{ url_for('add_review', farm_id=farm.id) }}" class="form card" novalidate data-validate>
+      {{ csrf_field() }}
+      <fieldset class="star-input">
+        <legend>Your rating</legend>
+        {% for n in range(5, 0, -1) %}
+        <input type="radio" id="star{{ n }}" name="rating" value="{{ n }}" required>
+        <label for="star{{ n }}" title="{{ n }} stars"><span class="sr-only">{{ n }} stars</span>★</label>
+        {% endfor %}
+      </fieldset>
+      <div class="field">
+        <label for="comment">Comment</label>
+        <textarea id="comment" name="comment" rows="3" maxlength="500" placeholder="What did you like?"></textarea>
+      </div>
+      <button type="submit" class="btn">Post review</button>
+    </form>
+  </details>
+  {% elif not ordered %}
+  <p class="muted small center">You can write a review after you order from this farm.</p>
+  {% endif %}
+
+  {% for r in reviews %}
+  <article class="review">
+    {{ avatar(r.name) }}
+    <div>
+      <p><strong>{{ r.name }}</strong> {{ stars(r.rating) }}</p>
+      <p class="muted small">{{ r.created_at|ago }}{% if r.bought %} · Bought {{ r.bought }}{% endif %}</p>
+      {% if r.comment %}<p class="review-text">{{ r.comment }}</p>{% endif %}
+    </div>
+  </article>
+  {% else %}
+  <p class="muted center">No reviews yet.</p>
+  {% endfor %}
+</section>
+
+<section id="panel-about" role="tabpanel" aria-labelledby="tab-about" class="tab-panel">
+  <div class="card">
+    <h2>About {{ farm.farm_name }}</h2>
+    <p>{{ farm.description or 'No description yet.' }}</p>
+    <p class="small">{{ icon('pin', 16) }} {{ farm.location }} · Run by {{ farm.name }}</p>
+    <a class="btn btn-outline" href="{{ url_for('farm_map') }}">See on the map</a>
+  </div>
+</section>
+{% endblock %}

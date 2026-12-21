@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, avatar with context %}
+{% block title %}Favourites{% endblock %}
+{% block main_class %}narrow{% endblock %}
+{% block content %}
+<h1 class="page-title">Favourites</h1>
+<p class="muted small"><span data-fav-count>{{ farms|length }}</span> farm{{ 's' if farms|length != 1 }}</p>
+{% if farms %}
+<div class="list-card">
+  {% for f in farms %}
+  <div class="list-row">
+    {{ avatar(f.farm_name, f.image) }}
+    <div class="list-main">
+      <p class="list-title"><a href="{{ url_for('farm_page', farm_id=f.id) }}">{{ f.farm_name }}</a></p>
+      <p class="muted small">{% if f.rating %}★ {{ f.rating }} · {% endif %}{{ f.location }}</p>
+      <p class="muted small">{{ f.specialty }}</p>
+    </div>
+    <form method="post" action="{{ url_for('toggle_favourite', farm_id=f.id) }}" class="fav-form" data-remove-row>
+      {{ csrf_field() }}
+      <button type="submit" class="icon-btn fav-btn is-fav" aria-pressed="true" aria-label="Remove {{ f.farm_name }} from favourites">{{ icon('heart') }}</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state"><p>No favourite farms yet. Tap the heart on a farm page to add one.</p>
+<a class="btn" href="{{ url_for('farm_map') }}">Find farms</a></div>
+{% endif %}
+{% endblock %}

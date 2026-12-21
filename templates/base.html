@@ -1,0 +1,93 @@
+{% from "_ui.html" import icon with context %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Farmer's Paradise{% endblock %} · Farmer's Paradise</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %} {{ 'role-' ~ user.role if user }}">
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  {% if user %}
+  {% set ep = request.endpoint %}
+  <!-- Desktop / tablet header -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="{{ url_for('index') }}">Farmer's Paradise</a>
+      {% if user.role == 'member' %}
+      <form class="header-search" action="{{ url_for('search') }}" method="get" role="search">
+        <label for="header-q" class="sr-only">Search for farmers or products</label>
+        {{ icon('search', 20) }}
+        <input id="header-q" name="q" type="search" placeholder="Search" value="{{ request.args.get('q', '') if ep == 'search' }}">
+      </form>
+      {% endif %}
+      <nav class="header-nav" aria-label="Main menu">
+        {% if user.role == 'member' %}
+          <a href="{{ url_for('farm_map') }}" {% if ep == 'farm_map' %}aria-current="page"{% endif %}>Map</a>
+          <a href="{{ url_for('favourites') }}" {% if ep == 'favourites' %}aria-current="page"{% endif %}>Favourites</a>
+          <a href="{{ url_for('my_orders') }}" {% if ep == 'my_orders' %}aria-current="page"{% endif %}>Orders</a>
+          <a href="{{ url_for('cart') }}" class="icon-link" aria-label="Cart, {{ basket_count }} items">
+            {{ icon('cart') }}<span class="cart-count" data-cart-count {% if not basket_count %}hidden{% endif %}>{{ basket_count }}</span></a>
+        {% elif user.role == 'producer' %}
+          <a href="{{ url_for('producer_dashboard') }}" {% if ep == 'producer_dashboard' %}aria-current="page"{% endif %}>Dashboard</a>
+          <a href="{{ url_for('producer_products') }}" {% if ep in ['producer_products', 'product_new', 'product_edit'] %}aria-current="page"{% endif %}>Products</a>
+          <a href="{{ url_for('producer_orders') }}" {% if ep == 'producer_orders' %}aria-current="page"{% endif %}>Orders</a>
+        {% elif user.role == 'transporter' %}
+          <a href="{{ url_for('deliveries') }}" {% if ep == 'deliveries' %}aria-current="page"{% endif %}>Deliveries</a>
+        {% elif user.role == 'admin' %}
+          <a href="{{ url_for('admin_users') }}" {% if ep == 'admin_users' %}aria-current="page"{% endif %}>Users</a>
+        {% endif %}
+        <a href="{{ url_for('profile') }}" class="icon-link" aria-label="Profile" {% if ep in ['profile', 'settings'] %}aria-current="page"{% endif %}>{{ icon('user') }}</a>
+      </nav>
+    </div>
+  </header>
+  {% endif %}
+
+  <main id="main" class="container {% block main_class %}{% endblock %}" tabindex="-1">
+    <div id="messages" class="messages" role="status" aria-live="polite">
+      {% for category, message in get_flashed_messages(with_categories=true) %}
+        <p class="toast toast-{{ category }}">{{ message }}</p>
+      {% endfor %}
+    </div>
+    {% block content %}{% endblock %}
+  </main>
+
+  {% if user %}
+  <!-- Mobile bottom tab bar (like the Figma mobile screens) -->
+  {% macro tab(endpoint, icon_name, label, active) %}
+  <a href="{{ url_for(endpoint) }}" class="tab {{ 'tab-active' if active }}" {% if active %}aria-current="page"{% endif %}>
+    {{ icon(icon_name) }}<span>{{ label }}</span></a>
+  {% endmacro %}
+  <nav class="tab-bar" aria-label="Main menu">
+    {% if user.role == 'member' %}
+      {{ tab('home', 'home', 'Home', ep in ['home', 'farm_page', 'favourites', 'farm_map']) }}
+      {{ tab('search', 'search', 'Search', ep == 'search') }}
+      <a href="{{ url_for('cart') }}" class="tab {{ 'tab-active' if ep == 'cart' }}" aria-label="Cart, {{ basket_count }} items">
+        {{ icon('cart') }}<span class="cart-count" data-cart-count {% if not basket_count %}hidden{% endif %}>{{ basket_count }}</span><span>Cart</span></a>
+      {{ tab('my_orders', 'orders', 'Orders', ep == 'my_orders') }}
+      {{ tab('profile', 'user', 'Profile', ep in ['profile', 'settings']) }}
+    {% elif user.role == 'producer' %}
+      {{ tab('producer_dashboard', 'grid', 'Dashboard', ep == 'producer_dashboard') }}
+      {{ tab('producer_products', 'box', 'Products', ep in ['producer_products', 'product_new', 'product_edit']) }}
+      {{ tab('producer_orders', 'orders', 'Orders', ep == 'producer_orders') }}
+      {{ tab('profile', 'user', 'Profile', ep in ['profile', 'settings']) }}
+    {% elif user.role == 'transporter' %}
+      {{ tab('deliveries', 'truck', 'Deliveries', ep == 'deliveries') }}
+      {{ tab('profile', 'user', 'Profile', ep in ['profile', 'settings']) }}
+    {% else %}
+      {{ tab('admin_users', 'users', 'Users', ep == 'admin_users') }}
+      {{ tab('profile', 'user', 'Profile', ep in ['profile', 'settings']) }}
+    {% endif %}
+  </nav>
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
